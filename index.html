@@ -2561,8 +2561,7 @@
 
       // 回転アニメーション実行
       moves.forEach(m => {
-        const isRotation = /^[xyz]/.test(m);
-        if (cubeMode === 'timer' && !isScrambling && !(isRotation && timerState === 'inspecting')) solveMoveLog.push(m);
+        if (cubeMode === 'timer' && !isScrambling) solveMoveLog.push(m);
         const baseSpeed = options.speed || 130;
         const speed = m.includes('2') ? Math.round(baseSpeed * 1.45) : baseSpeed;
         moveQueue.push({ move: m, speed, silent: !!options.silent });

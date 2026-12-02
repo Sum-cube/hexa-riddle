@@ -2380,6 +2380,7 @@
     let isScrambling = false;
     let isAutoRunning = false;  // 貼り付け・Enterによる自動入力中
     let animToken = 0;          // 回転アニメーションの世代番号（初期化で古い回転を止める）
+    let lastMoveEnd = 0;
     let isCubeSecretMode = false; 
     let secretStationInput = '';  
 
@@ -2642,7 +2643,7 @@
       const display = document.getElementById('cube-move-display');
       if (display) display.readOnly = locked;
     }
-    function processMoveQueue() {
+    function processMoveQueue(chained = false) {
       if (isAnimatingMove) return;
       if (moveQueue.length === 0) {
         if (isAutoRunning) {
@@ -2651,6 +2652,9 @@
         }
         return;
       }
+      const next = moveQueue.shift();
+      performSingleAnimatedMove(next.move, next.speed, next.silent, chained);
+    }
       const next = moveQueue.shift();
       performSingleAnimatedMove(next.move, next.speed, next.silent);
     }
@@ -2670,13 +2674,18 @@
       });
     }
 
-    function performSingleAnimatedMove(move, durationMs, silent) {
+    function performSingleAnimatedMove(move, durationMs, silent, chained = false) {
       isAnimatingMove = true;
       if (!silent) playTone(520, 'sine', 0.04);
 
+      // 連続して回すときは、前の手が本来終わるはずだった時刻から始める（遅れを持ち越さない）
+      const now = performance.now();
+      const startTime = (chained && lastMoveEnd && now - lastMoveEnd < 1000) ? lastMoveEnd : now;
+      lastMoveEnd = startTime + durationMs;
+
       // インスペクション中は持ち替え（x, y, z）ではタイマーを始めない
       if (cubeMode === 'timer' && !isScrambling && timerState === 'inspecting' && !/^[xyz]/.test(move)) {
-        startSolveTimer();
+        startSolveTimer(startTime);
       }
 
       const isWide = move.length >= 2 && move[1] === 'w';
@@ -2732,7 +2741,6 @@
       });
 
       const axisVec = new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
-      const startTime = performance.now();
 
       function step(now) {
         if (myToken !== animToken) return; // 初期化やスクランブルで中断された回転は捨てる
@@ -2973,16 +2981,16 @@
     }
 
     /* ===== ソルブ開始 ===== */
-    function startSolveTimer() {
+    function startSolveTimer(startAt) {
       clearInterval(inspectionInterval);
-      const inspected = (performance.now() - inspectionStart) / 1000;
+      const inspected = (startAt - inspectionStart) / 1000;
       currentPenalty = inspected >= INSPECTION_SECONDS ? 2 : 0;
 
       const valEl = document.getElementById('cube-timer-val');
       valEl.classList.toggle('penalty', currentPenalty > 0);
 
       timerState = 'running';
-      timerStartTime = performance.now();
+      timerStartTime = startAt;
       timerInterval = setInterval(() => {
         const sec = (performance.now() - timerStartTime) / 1000;
         valEl.textContent = sec.toFixed(2);
@@ -2995,7 +3003,7 @@
       timerState = 'solved';
       updateInputLock();
 
-      const raw = (performance.now() - timerStartTime) / 1000;
+      const raw = (lastMoveEnd - timerStartTime) / 1000;
       const finalSec = raw + currentPenalty;
       document.getElementById('cube-timer-val').textContent =
         finalSec.toFixed(2) + (currentPenalty ? '+' : '');

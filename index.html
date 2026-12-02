@@ -2655,9 +2655,6 @@
       const next = moveQueue.shift();
       performSingleAnimatedMove(next.move, next.speed, next.silent, chained);
     }
-      const next = moveQueue.shift();
-      performSingleAnimatedMove(next.move, next.speed, next.silent);
-    }
     /* 回転記号の解析（Lw, Rw などの2層回転にも対応） */
     function parseMoveString(str) {
       const normalized = str.replace(/’/g, "'");
@@ -2772,7 +2769,7 @@
         if (cubeMode === 'timer' && !isScrambling && timerState === 'running') {
           if (checkIsCubeSolved()) stopSolveTimer();
         }
-        processMoveQueue();
+        processMoveQueue(true);
       }
       requestAnimationFrame(step);
     }

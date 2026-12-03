@@ -1695,7 +1695,7 @@
               <p>「Cube Voyage」というサイトを教えてもらった。キューブの揃え方だけでなく、スピードキューバー向けの専門用語まで全部書かれている。<br>
               <a href="https://cubevoyage.net/how-to-solve/beginner-m2l/beginner-m2l-0/" target="_blank" rel="noopener noreferrer" class="diary-link">キューブの構造について</a>や、
                 <a href="https://cubevoyage.net/how-to-solve/intermediate/notation/" target="_blank" rel="noopener noreferrer" class="diary-link">回転記号について</a>、
-                <a href="https://cubevoyage.net/officialevent/regulation/" target="_blank" rel="noopener noreferrer" class="diary-link">大会のルールについて</a>の記事はとても良い。</p>
+                <a href="https://cubevoyage.net/officialevent/regulation/" target="_blank" rel="noopener noreferrer" class="diary-link">大会のルールについて</a>の記事はとても参考になる。</p>
 
               <div style="margin-top: 18px;">
                 <span class="diary-date">2015/7/25</span>
@@ -2242,30 +2242,35 @@
       msg.textContent = 'カタカナのみで入力してください。';
       return false;
     }
-
+/* 第一問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ1() {
       const v = readInput('q1-input');
       const m = document.getElementById('q1-msg');
       if (v && hiraganaOnly(v, m)) submitAnswer('q1', v, m);
     }
+ /* 第二問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ2() {
       submitAnswer('q2', selectedColors.join(','), document.getElementById('q2-msg'));
     }
+  /* 第三問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ3() {
       const v = readInput('q3-input');
       const m = document.getElementById('q3-msg');
       if (v && katakanaOnly(v, m)) submitAnswer('q3', v, m);
     }
+  /* 第四問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ4() {
       const v = readInput('q4-input');
       const m = document.getElementById('q4-msg');
       if (v && hiraganaOnly(v, m)) submitAnswer('q4', v, m);
     }
+   /* 第五問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ5() {
       const v = readInput('q5-input');
       const m = document.getElementById('q5-msg');
       if (v && hiraganaOnly(v, m)) submitAnswer('q5', v, m);
     }
+    /* 第六問解答 「この領域の閲覧は、世界の守護者・佐村健人によって禁じられている。」 */
     function checkQ6() {
       const v = readInput('q6-input');
       const m = document.getElementById('q6-msg');
@@ -2631,7 +2636,7 @@
       document.getElementById('stat-single').textContent = '-';
       document.getElementById('stat-ao5').textContent = '-';
     }
-  　 /* 回転記号ボタンとディスプレイを受け付けない状態か */
+  　 /* 回転記号ボタンとディスプレイを受け付けない状態 */
     function isInputLocked() {
       return isScrambling || isAutoRunning || (cubeMode === 'timer' && timerState === 'solved');
     }
@@ -3031,7 +3036,7 @@
     function handleSolveResult(entry, ao5) {
       const solveMsg = document.getElementById('cube-solve-msg');
 
-      // シークレットモード：直近5回をサーバーに送り、判定はサーバーに任せる
+      // シークレットモード：判定はサーバーに任せる
       if (isCubeSecretMode) {
         secretSolves.push(entry);
         if (secretSolves.length > 5) secretSolves.shift();

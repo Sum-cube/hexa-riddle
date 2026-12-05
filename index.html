@@ -1552,6 +1552,11 @@
     .share-hard { display: none; }
     body.hard-mode .share-normal { display: none; }
     body.hard-mode .share-hard { display: inline-block; }
+     .msg-box.mystic {
+      color: #c4b5fd;
+      text-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
+      letter-spacing: 0.1em;
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -2584,6 +2589,18 @@
         const historySnapshot = secretMoveHistory.join(',');
         secretCheckTimer = setTimeout(async () => {
           const r = await askServer('secret', { station: stationSnapshot, moves: historySnapshot });
+
+          if (r.notYet) {
+            const solveMsg = document.getElementById('cube-solve-msg');
+            if (solveMsg) {
+              solveMsg.className = 'msg-box mystic';
+              solveMsg.style.display = 'block';
+              solveMsg.textContent = 'まだ、その時では無いようだ…';
+            }
+            playTone(196, 'sine', 0.6);
+            return;
+          }
+
           if (!r.ok || isCubeSecretMode) return;
           secretScramble = r.scramble || '';
 
